@@ -625,6 +625,13 @@ NSString *const bootstrapErrorDomain = @"BootstrapErrorDomain";
     return [installedVersion numericalVersionRepresentation] < [bundledVersion numericalVersionRepresentation];
 }
 
+- (NSError *)repairSileo
+{
+    NSError *error = [self repairSileoRootHelper];
+    if (error) return error;
+    return [self repairSileoExecutable];
+}
+
 - (NSError *)repairSileoRootHelper
 {
     // The replacement is built for this exact helper layout. Leave later
@@ -761,9 +768,7 @@ NSString *const bootstrapErrorDomain = @"BootstrapErrorDomain";
         if (error) return error;
     }
 
-    NSError *helperError = [self repairSileoRootHelper];
-    if (helperError) return helperError;
-    NSError *sileoError = [self repairSileoExecutable];
+    NSError *sileoError = [self repairSileo];
     if (sileoError) return sileoError;
 
     // The ElleKit source needs this key before Sileo can refresh it. Bundle

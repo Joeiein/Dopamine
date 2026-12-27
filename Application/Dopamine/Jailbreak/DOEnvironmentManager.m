@@ -868,6 +868,9 @@ extern char **environ;
     [self runAsRoot:^{
         [self runUnsandboxed:^{
             error = [self->_bootstrapper installPackageManagers];
+            if (!error) {
+                error = [self->_bootstrapper repairSileo];
+            }
         }];
     }];
     return error;
