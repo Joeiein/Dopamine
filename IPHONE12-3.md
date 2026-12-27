@@ -1,9 +1,9 @@
-# Dopamine for iPhone 11 Pro (iPhone12,3), iOS 27.2 (24B119)
+# Dopamine for iPhone 11 Pro (iPhone12,3), iOS 27.2 - 27.2.1 (24B119, 24B156)
 
 Branch `iphone12,3-27.2`, based on tqmane/Dopamine `4.x` at `0be1062`.
 Kernel exploit: Terminus. SPTM bypass: momentarius (A13 GPU). Semi-untethered: rerun the app after every full reboot.
 
-Tested on one device: iPhone12,3, 24B119, xnu-13432.42.3. The 27.2.1 build (24B156) shares the kernel and uses the same profile, but was not run.
+Tested on one device: iPhone12,3, 24B119 and 24B156 (xnu-13432.42.3). Both builds share the kernel and use the same profile.
 
 ## Build
 
@@ -39,7 +39,7 @@ Exploit:
 - The H12 read gate takes its count from `relay + 0xb0`. The stock offset lands on a live counter.
 - Socket carrier targets for iPhone12,3. Its setup reads use the bulk read session (2 s instead of about 5 min).
 - No log entry per socket read or write. Each was a synced file append; the bypass makes about 10,000 reads.
-- momentarius finds the GPU TTBR page through a kernel alias found by walking the page tables. `vm_map` bounds at the old offsets are not used.
+- momentarius finds the GPU TTBR page through a kernel alias found by walking the page tables. `vm_map` bounds at the old offsets are not used. The exact path is used on 24B119 and 24B156.
 - The PTE wait is bounded: up to 20 GPU power cycles, 126 s.
 - A failed bypass restores the IOSurface range lists before giving up, so the kernel does not panic when the app exits.
 
@@ -63,7 +63,7 @@ BaseBin:
 
 ## Sileo on iOS 27
 
-Sileo 2.5.1 needs two fixes to run root commands on a rootless iOS 27 install. The app applies both during finalize, only to the exact 2.5.1 build:
+Sileo 2.5.1 needs two fixes to run root commands on a rootless iOS 27 install. The app applies both during finalize and after reinstalling the package managers, only to the exact 2.5.1 build:
 
 - `giveMeRoot` checks the app path on the sealed system volume. The bundled helper checks `/var/jb/Applications/Sileo.app/Sileo` instead (`scripts/patch-sileo-helper.c`).
 - The persona-based root spawn fails with EPERM. The bundled executable uses Sileo's own `giveMeRoot` fallback (`scripts/patch-sileo-persona.c`).
