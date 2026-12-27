@@ -13,13 +13,13 @@ subprojects: ChOma XPF MachOMerger opainject libjailbreak systemhook forkfix lau
 
 ChOma: .build .include
 	@$(MAKE) -C ChOma TARGET=ios DISABLE_SIGNING=1 DISABLE_TESTS=1 DYLIB_LDFLAGS="-install_name @loader_path/libchoma.dylib"
-	@ldid -Cadhoc -s ChOma/output/ios/lib/libchoma.dylib
+	@ldid -Cadhoc -S ChOma/output/ios/lib/libchoma.dylib
 	@cp ChOma/output/ios/lib/libchoma.dylib .build
 	@cp -r ChOma/output/ios/include/choma .include
 
 XPF: .build .include ChOma
 	@$(MAKE) -C XPF output/ios/libxpf.dylib CHOMA_PATH=../ChOma CHOMA_DYLIB_PATH="../.build"
-	@ldid -Cadhoc -s XPF/output/ios/libxpf.dylib
+	@ldid -Cadhoc -S XPF/output/ios/libxpf.dylib
 	@cp XPF/output/ios/libxpf.dylib .build/libxpf.dylib
 	@mkdir -p .include/xpf
 	@cp XPF/src/xpf.h .include/xpf
