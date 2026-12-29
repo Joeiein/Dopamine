@@ -2,6 +2,9 @@
 name: Build Dopamine 4.x
 
 on:
+  push:
+    branches:
+      - 4.x
   workflow_dispatch:
 
 permissions:
