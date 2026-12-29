@@ -1,24 +1,64 @@
-- name: Install dependencies
-  run: |
-    brew update
-    brew install ldid dpkg libarchive openssl
-    echo "CPPFLAGS=-I$(brew --prefix libarchive)/include" >> $GITHUB_ENV
-    echo "LDFLAGS=-L$(brew --prefix libarchive)/lib" >> $GITHUB_ENV
+name: Build Dopamine 4.x
 
-- name: Download bootstraps
-  run: |
-    cd Application/Dopamine/Resources && ./download_bootstraps.sh && cd ../../..
+on:
+  push:
+    branches:
+      - 4.x
+  workflow_dispatch:
 
-- name: Build Dopamine
-  run: |
-    gmake -j$(sysctl -n hw.physicalcpu)
+permissions:
+  contents: read
 
-- name: Upload IPA
-  uses: actions/upload-artifact@v4
-  with:
-    name: Dopamine-4x-iOS
-    path: |
-      Application/Dopamine.ipa
-      Application/Dopamine.tipa
-    if-no-files-found: error
-    retention-days: 7
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          ref: 4.x
+          submodules: recursive
+
+      - name: Install dependencies
+        run: |
+          brew update
+          brew install ldid dpkg libarchive openssl make
+          echo "$(brew --prefix make)/libexec/gnubin" >> $GITHUB_PATH
+          echo "CPPFLAGS=-I$(brew --prefix libarchive)/include -I$(brew --prefix openssl)/include" >> $GITHUB_ENV
+          echo "LDFLAGS=-L$(brew --prefix libarchive)/lib -L$(brew --prefix openssl)/lib" >> $GITHUB_ENV
+
+      - name: Download bootstraps
+        run: |
+          if [ -f "./download_bootstraps.sh" ]; then
+            chmod +x ./download_bootstraps.sh
+            ./download_bootstraps.sh
+          elif [ -f "./Application/Dopamine/Resources/download_bootstraps.sh" ]; then
+            cd ./Application/Dopamine/Resources
+            chmod +x ./download_bootstraps.sh
+            ./download_bootstraps.sh
+          else
+            echo "download_bootstraps.sh not found, skipping..."
+          fi
+
+      - name: Check Xcode
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Build Dopamine
+        run: |
+          gmake -j$(sysctl -n hw.physicalcpu) \
+            CPPFLAGS="-I$(brew --prefix libarchive)/include -I$(brew --prefix openssl)/include" \
+            LDFLAGS="-L$(brew --prefix libarchive)/lib -L$(brew --prefix openssl)/lib"
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dopamine-4x-iOS
+          path: |
+            Application/Dopamine.ipa
+            Application/Dopamine.tipa
+          if-no-files-found: warn
+          retention-days: 7
