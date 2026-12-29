@@ -1,0 +1,45 @@
+
+name: Build Dopamine 4.x
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          ref: 4.x
+          submodules: recursive
+
+      - name: Install dependencies
+        run: |
+          brew update
+          brew install ldid dpkg
+
+      - name: Check Xcode
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Build Dopamine
+        run: |
+          make
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dopamine-4x-iOS
+          path: |
+            Application/Dopamine.ipa
+            Application/Dopamine.tipa
+            Standalone/Dopamine.tar
+          if-no-files-found: warn
+          retention-days: 7
